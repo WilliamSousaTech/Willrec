@@ -4,17 +4,26 @@
   "description": "Site mobile-first de orçamento inteligente para Will Rec — videomaker freelancer em Teresina-PI",
   "main": "script.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.js",
+    "check": "for f in js/*.js api/*.js admin/*.js script.js firebase-*.js; do node --check \"$f\" || exit 1; done"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WilliamSousaTech/willrec-orcamento.git"
+    "url": "git+https://github.com/WilliamSousaTech/Willrec.git"
   },
-  "keywords": ["videomaker", "orcamento", "ia", "teresina"],
+  "keywords": [
+    "videomaker",
+    "orcamento",
+    "ia",
+    "teresina"
+  ],
   "author": "William Sousa (Will Rec)",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@google/genai": "^2.8.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

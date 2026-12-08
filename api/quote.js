@@ -7,6 +7,7 @@ import { validarRespostas, calcularFaixa, resumoPadrao, mensagemWhatsapp, OPCOES
 
 const RATE_LIMIT = new Map();   // melhor esforço: em serverless cada instância tem a sua memória
 const MAX_REQ = 20;
+const MAX_IPS = 5_000;          // acima disso, apaga as janelas vencidas (a memória não cresce para sempre)
 const WINDOW_MS = 60_000;
 const TIMEOUT_MS = 4_000;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.0-flash';   // troque via variável de ambiente se o modelo for aposentado
@@ -70,11 +71,18 @@ async function resumoComIA(r, q) {
     }
 }
 
+function limparVencidos(agora) {
+    for (const [ip, e] of RATE_LIMIT) if (agora - e.start > WINDOW_MS) RATE_LIMIT.delete(ip);
+}
+
+export function _limparLimite() { RATE_LIMIT.clear(); }   // só para os testes
+
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
     const ip = req.headers['x-forwarded-for']?.split(',')[0] || req.socket?.remoteAddress || 'unknown';
     const agora = Date.now();
+    if (RATE_LIMIT.size > MAX_IPS) limparVencidos(agora);
     const e = RATE_LIMIT.get(ip) || { count: 0, start: agora };
     if (agora - e.start > WINDOW_MS) { e.count = 0; e.start = agora; }
     e.count++; RATE_LIMIT.set(ip, e);

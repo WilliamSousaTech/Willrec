@@ -1,242 +1,70 @@
-# Will Rec 🎬 — Site Mobile de Orçamento Inteligente
+<div align="center">
 
-> Landing page mobile-first para videomaker freelancer, com quiz de orçamento
-> calculado por IA (Gemini + Groq) a partir das regras reais de precificação
-> do negócio.
+# Will Rec
 
-![Deploy](https://img.shields.io/badge/deploy-Vercel-black?logo=vercel)
-![IA](https://img.shields.io/badge/IA-Gemini%202.0%20Flash%20%2B%20Groq%20Llama%203.3-blue)
-![License](https://img.shields.io/badge/license-ISC-green)
+**Portfolio and smart-quote website for my freelance videomaking business in Teresina, Brazil.**
 
----
+A mobile-first site that feels like an Instagram profile, with a 7-step quiz that prices a shoot instantly
+from the real business rules and hands the lead off to WhatsApp.
 
-## ✨ Sobre o projeto
+[![CI](https://github.com/WilliamSousaTech/Willrec/actions/workflows/ci.yml/badge.svg)](https://github.com/WilliamSousaTech/Willrec/actions/workflows/ci.yml)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)
+![Vercel](https://img.shields.io/badge/Vercel-serverless-000?logo=vercel)
+![Gemini](https://img.shields.io/badge/Gemini-summary%20only-4285F4?logo=googlegemini&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firestore-leads%20%2B%20admin-FFCA28?logo=firebase&logoColor=black)
+[![License: MIT](https://img.shields.io/badge/code-MIT-yellow.svg)](LICENSE)
 
-Site institucional + portfólio para **Will Rec (William Sousa)**, com uma seção
-central de **Orçamento Inteligente**: o visitante responde 5-7 perguntas
-objetivas sobre o job (perfil, tipo de evento, duração, local, prazo,
-entregável) e a IA devolve uma **faixa de preço** calculada com base nas regras
-reais de custo e piso de mercado do negócio — sempre terminando num botão de
-WhatsApp com a mensagem já pronta pra fechar o lead.
+**Live:** [willrec.vercel.app](https://willrec.vercel.app) · [Português](docs/README.pt-BR.md)
 
-Segue a mesma arquitetura do projeto [VELOX Seminovos](https://github.com/WilliamSousaTech/Velox):
-frontend em HTML/CSS/JS puro, IA via Vercel Serverless Functions, Gemini como
-motor principal e Groq/Llama 3.3 como fallback automático.
+<img src="docs/assets/willrec-mobile.webp" alt="Will Rec on a phone: photo opening screen and the smart quote quiz" width="520">
 
----
+</div>
 
-## 🧠 Como o orçamento funciona (v16)
+## What it does
 
-```
-Navegador (script.js)  ──►  js/pricing.js   preço e textos por REGRA: instantâneo, igual em qualquer aparelho
-        │
-        └─ em paralelo ──►  api/quote.js    Gemini só reescreve o RESUMO (timeout 4 s).
-                                            Se falhar, demorar ou citar outro valor em R$, o resumo padrão fica.
-```
+- **Smart quote in seconds.** Seven questions (profile, event type, duration, location, deadline, deliverable, name) return a price range and a ready-to-send WhatsApp message.
+- **The price never comes from the AI.** All pricing lives in one pure module, [`js/pricing.js`](js/pricing.js), shared by the browser and the serverless function, so the number is instant and identical everywhere. Gemini only rewrites the summary sentence, and its answer is rejected if it quotes any other amount or takes longer than 4 s.
+- **Instagram-style portfolio.** A Reels feed, a grid and category highlights, all generated from [`data/videos.json`](data/videos.json); HD video with sound, posters in three sizes, and a scroll-driven opening (`animation-timeline: scroll()` with a JS fallback).
+- **Private admin panel** (`/admin`): bookings calendar, quote requests, monthly income and reminders, behind Google sign-in and Firestore rules that only the owner can read.
+- **Light and dark theme**, reduced-motion support and a bottom dock for one-handed use.
 
-- **O preço nunca vem da IA.** Fica em `js/pricing.js`, o mesmo arquivo no navegador e no servidor.
-- **Comercial/Empresa e Político/Institucional** não têm preço no site: o quiz pergunta o perfil e o nome e leva para o WhatsApp.
-  (Freelancer com parceria recorrente também é "sob consulta".)
-- **Casamento e aniversário com cobertura completa** (Reels + Stories em tempo real, ou pacote completo) em **dia inteiro**:
-  faixa a partir de **R$500**. Só um vídeo (bruto ou Reels editados) segue a tabela normal por horas (a partir de ~R$150–200).
-- O servidor só aceita respostas que existam nas opções do quiz (nada de texto livre indo para a IA).
+## How the quote works
 
-## 📁 Estrutura do projeto
-
-```
-willrec/
-├── index.html            ← Página principal (HTML semântico + SEO)
-├── styles.css             ← Design system (dark + âmbar, mobile-first)
-├── script.js               ← Quiz, chamadas de IA, WhatsApp, lead
-├── firebase-config.js      ← Chaves públicas do Firebase (editar)
-├── firebase-init.js        ← Inicialização do Firestore (opcional)
-├── firestore.rules         ← Regras de segurança do Firestore
-├── api/
-│   ├── quote.js            ← Serverless: Gemini (motor principal)
-│   └── quote-groq.js       ← Serverless: Groq (fallback)
-└── images/
-    └── hero-videomaker.webp
+```mermaid
+flowchart LR
+    Q["Quiz<br/>(script.js)"] --> P["js/pricing.js<br/>rules: base by hours,<br/>travel, urgency, deliverable"]
+    P --> R["Price range<br/>+ WhatsApp message"]
+    Q -. in parallel .-> API["api/quote.js<br/>validate answers<br/>rate limit 20/min"]
+    API --> P
+    API --> G["Gemini<br/>summary text only"]
+    G -->|guard: same range,<br/>no other R$, ≤ 4 s| R
 ```
 
-## 🎨 Redesign da Home
+The serverless function only accepts answers that exist in the quiz options, so no free text reaches the model; the customer's name is trimmed to 60 characters and stripped of line breaks before it goes into the WhatsApp message.
 
-A Home recebeu uma direção visual inspirada na referência fornecida, com linguagem
-premium/cinematográfica, foco em tipografia, composição e hierarquia.
-
-### Visual (v20)
-
-Site claro, com cara de perfil do Instagram: abertura com **uma foto só** (`images/hero/camarim-*.webp` +
-recorte `camarim-cut-*.webp`, que deixa o WILLREC atrás do Will) que aproxima e desce ao rolar; depois, o perfil
-(foto com anel, números, bio, destaques por categoria e abas Reels/Grade). Fotos reais ampliadas 2x e em tamanhos
-responsivos (1200/1800/2400). Foto do perfil: `images/site/avatar.webp`.
-
-**Abertura em 2 passos (v24):** a foto fica presa na tela enquanto a pessoa rola (`position: sticky`).
-Passo 1: WILLREC grande + "Visão · Ritmo · Histórias". Na primeira rolada (passo 2), o WILLREC grande diminui e some,
-e entram o nome menor, "Histórias reais. Imagem que permanece.", o texto e os botões. O `js/parallax.js` só mede a
-rolagem e escreve variáveis CSS (0 → 1); os tempos de cada parte ficam na lista `TRACKS` do mesmo arquivo, e quanto a
-página rola com a foto presa fica em `--pin` no `styles.css`. Com "reduzir movimento" (ou celular deitado) a abertura
-não prende a rolagem e já mostra o passo 2.
-No Safari 26+ e no Chrome, a animação é feita pelo próprio CSS (`animation-timeline: scroll()`, seção 5b do
-`styles.css`), presa à rolagem quadro a quadro — sem atraso. Os trechos de `animation-range` são os mesmos da lista
-`TRACKS`.
-
-**Navegação interna (v25):** `js/nav.js` cuida dos links `#secao` (menu de baixo, logo, botões): rola até a seção,
-para logo abaixo da barra e não enche o histórico. Não use `scroll-snap` na página: no iPhone ele fazia o menu
-voltar para o início.
-
-**Revisão antes de publicar:** siga o `QA_CHECKLIST.md` e rode `python3 tools/qa/revisar-site.py` (clica em todos
-os botões e links; com uma URL no fim, testa o site no ar).
-
-**Tema claro/escuro:** botão sol/lua na barra (js/theme.js). O padrão é o claro; a escolha de cada visitante fica
-salva no aparelho. As cores dos dois temas ficam no começo do `styles.css` (`:root` e `:root[data-theme="dark"]`).
-
----
-
-## 🚀 Deploy no Vercel
-
-### 1. Suba o projeto pro GitHub
+## Tests
 
 ```bash
-cd willrec
-git init
-git add .
-git commit -m "Site Will Rec — orçamento inteligente"
-git remote add origin https://github.com/WilliamSousaTech/SEU-REPO.git
-git push -u origin main
+npm test         # pricing rules over every valid quiz combination + the serverless handler
+npm run check    # syntax check of every JS file
 ```
 
-### 2. Importe no Vercel
+The pricing tests walk all 756 valid answer combinations and check the invariants that matter to the business: never below the floor, ranges rounded to R$5, more hours or a rush deadline never cost less, and big weddings start at R$500. CI runs both on every push.
 
-Acesse [vercel.com/new](https://vercel.com/new), conecte o repositório e
-clique em **Deploy**. Não precisa configurar build command nem output
-directory — é um projeto estático + funções serverless, a Vercel detecta
-sozinha.
+## Stack
 
-### 3. Configure as variáveis de ambiente
+HTML, CSS and vanilla JavaScript (ES modules, no framework) · Vercel serverless functions (Node.js) · Google Gemini via `@google/genai` · Firebase Auth + Firestore · ffmpeg pipeline for web video ([`tools/otimizar-videos.sh`](tools/otimizar-videos.sh)) · Playwright QA script ([`tools/qa/revisar-site.py`](tools/qa/revisar-site.py)).
 
-No painel do Vercel → **Settings → Environment Variables**, adicione:
+## Run it
 
-| Variável | Onde conseguir | Obrigatória? |
-|---|---|---|
-| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/app/apikey) — grátis | Sim (motor principal) |
-| `GEMINI_MODEL` | opcional — troque o modelo se o padrão (`gemini-2.0-flash`) for aposentado | Não |
-
-> Sem a chave, o site continua funcionando igual: o preço e o resumo padrão vêm de `js/pricing.js`.
-
-Depois de salvar, vá em **Deployments → Redeploy**.
-
-### 4. Edite os dados do negócio antes de publicar
-
-Abra `script.js` e troque no topo do arquivo:
-
-```js
-const CONFIG = {
-    WHATSAPP_NUMBER: '5586900000000', // ⚠️ seu número real, só dígitos, com 55 + DDD
-    DRIVE_LINK: 'https://drive.google.com/...', // ⚠️ link real da pasta de portfólio
-    ...
-};
+```bash
+npx vercel dev            # site + /api/quote on localhost:3000
 ```
 
-E em `index.html`, troque `@willrec_oficial` pelo seu Instagram se for
-diferente.
+Without `GEMINI_API_KEY` everything still works: the price and the default summary come from the rules. Setup of the admin panel is in [`docs/LEIA-ME_PAINEL.md`](docs/LEIA-ME_PAINEL.md); the pre-release checklist is [`docs/QA_CHECKLIST.md`](docs/QA_CHECKLIST.md).
 
-### 5. (Opcional) Configure o Firebase pra salvar os leads numa lista
+## Author
 
-O WhatsApp já garante que você recebe o pedido — o Firebase é só um "banco de
-leads" extra, pra você ver tudo numa lista sem depender do WhatsApp.
+**William Sousa** · videomaker and developer · [GitHub](https://github.com/WilliamSousaTech)
 
-1. Crie um projeto em [console.firebase.google.com](https://console.firebase.google.com)
-2. Ative o **Firestore Database** (modo produção)
-3. Em Configurações do projeto → Seus apps → Web, copie as chaves para
-   `firebase-config.js`
-4. Cole o conteúdo de `firestore.rules` em Firestore Database → Regras
-5. Os leads aparecerão na coleção `leads` conforme forem enviados
-
-Se pular esse passo, tudo bem — o site funciona 100% normal sem Firebase.
-
----
-
-## 🛠️ Stack
-
-- **Frontend:** HTML5, CSS3, JavaScript (ES Modules, sem framework)
-- **Backend:** Vercel Serverless Functions (Node.js)
-- **IA principal:** Google Gemini 2.0 Flash (`gemini-2.0-flash`)
-- **IA fallback:** Groq — Llama 3.3 70B (`llama-3.3-70b-versatile`)
-- **3ª camada de fallback:** cálculo determinístico local (sempre responde)
-- **Leads:** Firestore (opcional) + WhatsApp (sempre ativo)
-- **Deploy:** Vercel
-
----
-
-## 💰 Editando a precificação
-
-Tudo em **um** lugar: o bloco `PRECOS` de `js/pricing.js` (tabelas por duração, transporte, urgência, entregável,
-taxa de equipamento, piso e a regra de "evento grande" de R$500). Não existe mais cópia da tabela em outros arquivos.
-
-- `equipamentoAlugado: true` soma 10–20% sobre o subtotal. Se o equipamento já é seu, troque para `false`.
-- `eventoGrande.horas` define em quais durações o piso de R$500 vale (hoje: só "Dia inteiro").
-- `PERFIS_SOB_CONSULTA` lista quem não tem preço no site.
-
-## 🎬 Portfólio (`data/videos.json`)
-
-O feed de Reels, a aba Grade, os destaques (círculos por categoria) e os links do Drive saem de `data/videos.json`.
-**A ordem do arquivo é a ordem do site: os melhores vídeos primeiro.** Os `feedMax` primeiros com `destaque: true`
-formam o feed; todos aparecem na Grade; cada destaque usa como capa o primeiro vídeo da categoria.
-
-- `hd: true` → existe `media/reel/SLUG-hd.mp4` (vídeo completo 1080p com som): toca no feed e no tela cheia.
-- `preview: true` → versão antiga e mais leve (`SLUG-preview.mp4`), usada quando não há HD.
-- `clip: true` → clipe curto sem som (`SLUG-card.mp4`), último recurso.
-- `poster: true` → capas `SLUG.webp` (grande) e `SLUG-sm.webp` (grade e destaques).
-- `yt` (ID do YouTube não listado) faz o tela cheia tocar pelo YouTube; `drive` mostra o botão Drive no vídeo.
-
-Gerar os arquivos a partir dos ORIGINAIS: `bash tools/otimizar-videos.sh PASTA_DOS_ORIGINAIS` (precisa do ffmpeg).
-Quanto melhor o original (exportado em 1080p ou 4K, sem passar pelo WhatsApp), melhor fica no site.
-
-## 🗓️ Painel privado (`/admin`)
-
-Agenda de trabalhos, pedidos do orçamento, dinheiro do mês e lembretes. Configuração passo a passo em **LEIA-ME_PAINEL.md**.
-
-## 🔒 Segurança
-
-- API Keys armazenadas exclusivamente em variáveis de ambiente Vercel
-- Rate limiting por IP nas funções serverless (20 req/min · janela de 60s)
-- Timeout de 10s com `AbortController` em toda chamada de IA
-- Regras do Firestore permitem só **criar** leads pelo site — leitura e
-  edição são bloqueadas publicamente
-
----
-
-## 📝 Antes de publicar, não esqueça de
-
-- [ ] Trocar `WHATSAPP_NUMBER` em `script.js`
-- [ ] Trocar `DRIVE_LINK` em `script.js` pelo link real do portfólio
-- [ ] Substituir os depoimentos de exemplo em `index.html` (seção
-      `#depoimentos`) por avaliações reais de clientes
-- [ ] Configurar `GEMINI_API_KEY` na Vercel (opcional: sem ela o resumo padrão é usado)
-- [ ] Configurar o painel `/admin` (LEIA-ME_PAINEL.md) e preencher os links do Drive/YouTube em `data/videos.json`
-- [ ] (Opcional) Configurar Firebase em `firebase-config.js`
-
----
-
-## 👤 Autor
-
-**William Sousa (Will Rec)** — Videomaker Mobile · Teresina-PI
-
----
-
-## 📄 Licença
-
-ISC © 2026 — Will Rec
-
-
-## V6
-- Added supplied visual image to the identity section.
-- Rebuilt testimonials using the two real client feedback images.
-- Removed placeholder testimonial copy in favor of real feedback-based presentation.
-
-## ♻️ Cache (ao trocar arquivos com o MESMO nome)
-
-O `vercel.json` guarda imagens/vídeos por 7 dias e CSS/JS por 1 hora no navegador. Se você substituir um arquivo
-mantendo o nome (ex.: `images/site/avatar.webp`, `styles.css`), aumente o número `?v=` onde ele é citado
-(`index.html` e, para módulos, `js/main.js`). Capas e vídeos de `media/reel/`: aumente `mediaVersion` no `data/videos.json`.
-Arquivos com nome novo não precisam disso.
+Code under the [MIT License](LICENSE). Photos, videos and the Will Rec brand are not covered by the license: all rights reserved.

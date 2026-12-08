@@ -344,7 +344,7 @@ async function entrar() {
 
 function iniciar() {
     $('#btn-login').addEventListener('click', entrar);
-    if (!configurado) { mostrarGate('Firebase ainda não configurado. Preencha firebase-config.js (veja o LEIA-ME_PAINEL.md).', true); $('#btn-login').disabled = true; return; }
+    if (!configurado) { mostrarGate('Firebase ainda não configurado. Preencha firebase-config.js (veja docs/LEIA-ME_PAINEL.md).', true); $('#btn-login').disabled = true; return; }
     if (!ADMINS.length) { mostrarGate('Defina o seu e-mail em ADMIN_EMAILS no firebase-config.js.', true); $('#btn-login').disabled = true; return; }
     const app = initializeApp(cfg);
     auth = getAuth(app); db = getFirestore(app);

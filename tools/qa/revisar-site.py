@@ -9,7 +9,7 @@ Uso (na pasta do projeto):
 Confere: âncoras e links (WhatsApp, Instagram, Drive), tema claro/escuro, abertura em 2 passos, menu de baixo,
 perfil, destaques (stories), abas Reels/Grade, tela cheia, feed (som, pausa, Quero assim, Enviar), Quem sou eu,
 orçamento do começo ao fim, contato, links diretos (#v-video e #secao), erros no console e arquivos faltando.
-Celular (390x844, tema claro) e computador (1280x800, tema escuro). Lista completa: QA_CHECKLIST.md.
+Celular (390x844, tema claro) e computador (1280x800, tema escuro). Lista completa: docs/QA_CHECKLIST.md.
 """
 import asyncio, sys, json, re, os, http.server, socketserver, threading
 from urllib.parse import urlparse
